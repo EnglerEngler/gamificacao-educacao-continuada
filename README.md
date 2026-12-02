@@ -35,7 +35,6 @@ flowchart LR
   C[Colaborador] --> A[Aprende+]
   G[Gestor] --> A
   A --> L[Provedor de LLM opcional]
-  A --> D[Documentos institucionais ilustrativos]
 ```
 
 O colaborador consulta cursos, avalia competências e controla seu plano. O gestor cadastra colaboradores e cursos e acompanha treinamento. O provedor externo só é chamado quando configurado; os documentos incluídos são exemplos para a avaliação.
@@ -45,16 +44,18 @@ O colaborador consulta cursos, avalia competências e controla seu plano. O gest
 ```mermaid
 flowchart LR
  U[Usuário no navegador] -->|HTTP| F[Frontend HTML/JS · Nginx]
+ subgraph plataforma["Aprende+ · implantação local com Docker Compose"]
  F -->|REST síncrono| G[Spring Cloud Gateway]
  G -->|REST síncrono| C[Core · Spring Boot / Spring AI]
  C -->|JDBC| P[(PostgreSQL)]
  C -->|REST síncrono| M[FastAPI · classificação e recuperação]
- C -->|Spring AI opcional| L[LLM externo]
  C -->|mensagem persistente| R[(RabbitMQ)]
  R -->|fila assíncrona| W[Worker Python · treinamento]
  W -->|atualização REST interna| C
  W --> V[(Volume de modelos)]
  M --> V
+ end
+ C -->|Spring AI · geração RAG e orientação do agente| L[Provedor de LLM externo]
 ```
 
 Gateway concentra a entrada HTTP e bloqueia o callback interno. Core mantém os registros e a política de consentimento. FastAPI classifica e recupera fontes; o worker treina sem bloquear a API. REST é usado para consultas cujo resultado é necessário na resposta; RabbitMQ desacopla um processamento demorado, com solicitação persistida antes da publicação e confirmação do consumidor. A disponibilidade e o tempo dependem da infraestrutura efetivamente utilizada.
@@ -70,13 +71,28 @@ flowchart LR
  S --> RP[Porta de registros]
  IP --> IA[Adaptador FastAPI / Spring AI]
  RP --> DB[Adaptador JDBC]
- T --> DB
+ T --> RP
  T --> MQ[Adaptador RabbitMQ]
 ```
 
 As regras de domínio e as portas não dependem de HTTP, JDBC ou de um provedor de IA. Os adaptadores implementam as integrações; o módulo de treinamento usa infraestrutura RabbitMQ diretamente, uma limitação da separação atual. A solução é híbrida: Core modular e serviços separados de IA/gateway/worker, não uma decomposição completa do domínio em microsserviços.
 
-## Implantação (nível 4)
+## C4 — Código (nível 4)
+
+O fluxo de autorização mostra onde o Core decide se o usuário pode acompanhar um curso e onde persiste a decisão.
+
+```mermaid
+classDiagram
+  AfController --> LearningService : authorize e complete
+  LearningService --> PlanPolicy : verifica consentimento e estado
+  LearningService --> RecordPort : bloqueia e atualiza o plano
+  RecordPort <|.. JdbcRecordAdapter : implementa
+  class RecordPort {
+    <<interface>>
+  }
+```
+
+## Implantação
 
 O Compose cria contêineres `frontend`, `gateway`, `core`, `ml`, `ml-worker`, `postgres` e `rabbitmq` em rede privada; somente frontend, gateway e painel RabbitMQ são publicados em `127.0.0.1`. Os volumes persistem banco, mensagens e modelos. Não há configuração de alta disponibilidade, TLS ou autoscaling; a instalação é local e demonstrativa. O catálogo de cursos criado pelo gestor não é automaticamente incorporado às fontes estáticas do RAG.
 

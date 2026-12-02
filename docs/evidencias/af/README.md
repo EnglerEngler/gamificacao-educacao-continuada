@@ -3,7 +3,7 @@
 A pasta da AF é separada das [evidências históricas de B1](../b1/). As verificações abaixo foram executadas no WSL em 01/12/2026 com recursos limitados:
 
 - `mvn test`: 32 testes Java passaram, incluindo sete de integração da AF com H2, inteligência simulada e RabbitMQ indisponível, e dois testes do Spring AI com provedor simulado. Esses testes não demonstram o funcionamento do broker real.
-- `mvn -Dtest=SpringAiAdapterTest test`: dois testes adicionais passaram com provedor OpenAI simulado; um percorre geração de resposta e outro a chamada de ferramenta de leitura do agente. Não houve chamada a modelo externo.
+- `mvn -Dtest=SpringAiAdapterTest test`: os dois testes de contrato incluídos no total acima passaram com provedor OpenAI simulado; um percorre geração de resposta e outro a chamada de ferramenta de leitura do agente. Não houve chamada a modelo externo.
 - `pytest -q af/ml/tests`: três testes passaram. Eles exercitam o modelo com dados sintéticos, a busca de documentos, autorização por token e o worker com callback e fila simulados.
 - Groq real (01/12/2026): Core Spring AI e FastAPI locais produziram respostas para recomendação (`SPRING_AI_RAG`) e plano (`SPRING_AI_AGENT`) com o modelo `openai/gpt-oss-20b`; chave armazenada apenas em `.env` local ignorado pelo Git. A execução utilizou dados de teste, não comprova desempenho sob carga.
 - `node --check af/frontend/app.js`: sintaxe JavaScript aprovada.
@@ -20,3 +20,12 @@ As evidências acima são testes locais de componentes; a execução completa e 
 - Outro gerador, usando `httpx` e seu pool de 300 conexões, mediu [p95 de 3,8952 s](carga-httpx.json), com 300 sucessos. A diferença entre geradores indica que o ambiente e o cliente influenciam o resultado; não é possível afirmar que RNF01 esteja demonstrado para todos os cenários de 300 usuários.
 
 As alterações ainda exigem o fluxo real de participação e aprovação da equipe e o vídeo não listado. A geração com Groq depende de chave externa válida e não é distribuída no repositório.
+
+
+## Revisão da entrega na main em 02/12/2026
+
+A revisão comparou o commit `c1f0c47` com o PDF da AF e com a planilha da AC1. Os três integrantes e seus RAs coincidem com o histórico da B1. A planilha registra o sobrenome de Khevyn com a inicial “T.”. A abertura do vídeo pede o nome por extenso.
+
+O GitHub registra quatro commits da AF pela conta `EnglerEngler` no PR de implementação, integrado sem revisão de aprovação registrada. A contribuição de Khevyn no PR da US03 e os commits anteriores de Eduardo pertencem à fase anterior. A divisão de tarefas documenta duas funcionalidades por pessoa e a comprovação individual da AF permanece pendente. [PR da AF](https://github.com/EnglerEngler/gamificacao-educacao-continuada/pull/3) · [PR anterior da US03](https://github.com/EnglerEngler/gamificacao-educacao-continuada/pull/1).
+
+Na pilha com os sete serviços ativos, o Playwright acompanhou o plano criado no próprio teste até a conclusão de uma atividade e a revogação do consentimento. Na sessão do gestor, verificou o ID devolvido pela solicitação e aguardou aquele treinamento chegar a CONCLUIDO com acurácia visível. A API retornou 401 sem credenciais, 403 para acesso de aluno aos treinamentos e 404 para a rota interna pelo gateway. Os dois fluxos de geração responderam em modo Spring AI com Groq. O Maven verificou 32 testes e as regras de cobertura. O pytest aprovou três testes da AF e quatro da B1.

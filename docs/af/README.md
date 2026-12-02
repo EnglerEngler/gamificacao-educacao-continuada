@@ -8,9 +8,11 @@ As seis entregas abaixo decompõem os requisitos do enunciado em duas funcionali
 
 | Integrante | Funcionalidade nova 1 | Funcionalidade nova 2 | Onde apresentar |
 | --- | --- | --- | --- |
-| Eduardo | RF02: classificação de competências por ML | RF05: recebimento durável da solicitação de treinamento | `af/ml/model.py`, `af/ml/app.py`, `TrainingService.java`, tela Competências |
-| Khevyn | RF03: recuperação de documentos e recomendação com Spring AI | RF05: acompanhamento de estados e métricas do treinamento | `af/ml/app.py`, `IntelligenceAdapter.java`, `af/ml/worker.py`, tela Treinamentos |
-| João | RF04: proposta de plano de orientação baseada em fontes | RF04: consentimento, ações restritas, revogação e histórico | `LearningService.java`, `PlanPolicy.java`, tela Meu plano |
+| Eduardo Bismara Nastri · RA 211466 | RF02: classificação de competências por ML | RF05: recebimento durável da solicitação de treinamento | `af/ml/model.py`, `af/ml/app.py`, `TrainingService.java`, tela Competências |
+| Khevyn Henrique Guedes T. Alves · RA 223761 | RF03: recuperação de documentos e recomendação com Spring AI | RF05: acompanhamento de estados e métricas do treinamento | `af/ml/app.py`, `IntelligenceAdapter.java`, `af/ml/worker.py`, tela Treinamentos |
+| João Victor Cardoso Engler Rizzi de Araujo · RA 236602 | RF04: proposta de plano de orientação baseada em fontes | RF04: consentimento, ações restritas, revogação e histórico | `LearningService.java`, `PlanPolicy.java`, tela Meu plano |
+
+Na B1, a API já recomendava cursos e recuperava trechos para responder a perguntas. A extensão de Khevyn combina a busca por objetivo em documentos de cursos com geração em Spring AI, identifica as fontes e salva a recomendação no histórico individual. No vídeo, mostrem esse fluxo e o acompanhamento de um treinamento até as métricas finais. [API anterior](../../services/ia/main.py) · [Casos de uso da AF](../../src/main/java/br/edu/unifacens/gamificacao/af/application/LearningService.java).
 
 RF01 é atendido pelo cadastro e consulta de colaboradores e cursos, preservando e estendendo o sistema anterior. RF04 exige autorização: o plano é proposto antes do consentimento, mas as atividades só podem ser registradas depois de autorizadas. Cada operação verifica o proprietário; o agente consulta apenas as fontes disponibilizadas como ferramenta de leitura. O usuário pode revogar e consultar o histórico. O modelo é ilustrativo e seu treinamento utiliza dados sintéticos, sem garantia de validade para decisões profissionais.
 

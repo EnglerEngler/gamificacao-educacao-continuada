@@ -24,7 +24,7 @@ Acesse http://localhost:3000. O primeiro build e a inicialização podem demorar
 | Outro colaborador | `outra` | `outra-af-2026` |
 | Gestor | `gestor` | `gestor-af-2026` |
 
-São credenciais e dados de demonstração, não uma configuração de produção. Copie `.env.example` para `.env` para mudar as senhas e configurar `OPENAI_API_KEY` antes de subir os serviços. Sem chave, a busca de documentos funciona e a interface informa que a geração por LLM está indisponível. Para acessar um provedor real são necessários chave válida, rede e eventual saldo. Não insira dados pessoais no objetivo de aprendizagem.
+São credenciais e dados de demonstração, não uma configuração de produção. O cache de autenticações válidas dura até dois minutos; em um sistema real são necessárias gestão de contas, revogação e TLS. Copie `.env.example` para `.env` para mudar as senhas e configurar `OPENAI_API_KEY` antes de subir os serviços. Sem chave, a busca de documentos funciona e a interface informa que a geração por LLM está indisponível. Para acessar um provedor real são necessários chave válida, rede e eventual saldo. Não insira dados pessoais no objetivo de aprendizagem.
 
 Para a Groq, coloque a chave no `.env` como `OPENAI_API_KEY`, use `OPENAI_BASE_URL=https://api.groq.com/openai` e `OPENAI_MODEL=openai/gpt-oss-20b`. O Spring AI acrescenta `/v1/chat/completions` a esse endereço. A configuração é compatível com a [API da Groq](https://console.groq.com/docs/openai); o arquivo `.env` é privado e não deve ser enviado ao Git.
 
@@ -86,4 +86,4 @@ O Compose cria contêineres `frontend`, `gateway`, `core`, `ml`, `ml-worker`, `p
 - [Fontes oficiais da AF](docs/af/fontes/) e [evidências da AF](docs/evidencias/af/).
 - `src/`: Core Spring Boot; `af/gateway/`: gateway; `af/ml/`: FastAPI e worker; `af/frontend/`: interface.
 - A recomendação usa recuperação lexical TF-IDF nas fontes fornecidas, não embeddings vetoriais; o classificador usa dados sintéticos. As métricas e limites devem ser apresentados como tais.
-- RNF01 exige p95 até 2 segundos com 300 usuários simultâneos: essa meta precisa ser medida no ambiente da apresentação; não se presume atendida por existir implementação.
+- RNF01 exige p95 até 2 segundos com 300 usuários simultâneos. Uma medição com 300 conexões usando a mesma conta ficou abaixo da meta, mas outro gerador excedeu 2 segundos; veja os [resultados e limitações](docs/evidencias/af/README.md) e meça no ambiente de apresentação.

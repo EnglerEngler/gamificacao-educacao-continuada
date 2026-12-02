@@ -52,4 +52,4 @@ O envio exige **um vídeo do YouTube como não listado**, com os três integrant
 
 1. Cada integrante deve desenvolver suas duas partes, fazer seus próprios commits em branch e abrir pull request; o tech lead deve revisar e aprovar a integração à `main`, conforme instrução da avaliação. Não atribua commits ou aprovação a pessoas que não os fizeram.
 2. Gravar a apresentação com todos de câmera aberta, publicar no YouTube como **não listado**, conferir o link e enviar no Canvas. O link do repositório também deve ser enviado conforme solicitado.
-3. Configurar uma chave válida caso a apresentação demonstre geração por LLM real. Rodar o Compose e os testes de ponta a ponta no computador da apresentação e medir a meta RNF01; conferir também portas e recursos disponíveis.
+3. Configurar uma chave válida caso a apresentação demonstre geração por LLM real. Repetir o Compose e os testes no computador da apresentação; conferir portas e recursos e apresentar as limitações das medições da RNF01 registradas nas evidências.

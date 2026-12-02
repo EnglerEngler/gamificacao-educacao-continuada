@@ -7,5 +7,5 @@ RUN mvn -B package -DskipTests
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
-ENV JAVA_TOOL_OPTIONS="-Xmx160m -XX:ActiveProcessorCount=2"
+ENV JAVA_TOOL_OPTIONS="-Xmx160m -XX:ActiveProcessorCount=4"
 ENTRYPOINT ["java","-jar","app.jar"]

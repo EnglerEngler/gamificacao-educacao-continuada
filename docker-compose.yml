@@ -14,20 +14,22 @@ services:
       retries: 30
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
+    hostname: rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBIT_USER:-af}
       RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:-af-rabbit-local}
     volumes: [af_rabbit:/var/lib/rabbitmq]
     ports: ['127.0.0.1:15672:15672']
     healthcheck:
-      test: [CMD, rabbitmq-diagnostics, -q, ping]
+      test: [CMD, su-exec, rabbitmq, rabbitmq-diagnostics, -q, ping]
       interval: 5s
       timeout: 5s
       retries: 30
+      start_period: 30s
   core:
     build: {context: ., dockerfile: af/core/Dockerfile}
     environment:
-      JAVA_TOOL_OPTIONS: -Xmx320m -XX:ActiveProcessorCount=2
+      JAVA_TOOL_OPTIONS: -Xmx320m -XX:ActiveProcessorCount=4
       SPRING_PROFILES_ACTIVE: af,postgres
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/gamificacao
       SPRING_DATASOURCE_USERNAME: gamificacao

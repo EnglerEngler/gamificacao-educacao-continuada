@@ -22,6 +22,8 @@ class AfIntegrationTest {
  @Test void validacaoDeIndicadores(){assertThrows(IllegalArgumentException.class,()->new Competence(-1,2,8,6));assertThrows(IllegalArgumentException.class,()->new Competence(1,2,Double.NaN,6));assertThrows(IllegalArgumentException.class,()->new Competence(1,2,11,6));assertDoesNotThrow(()->new Competence(12,4,8,6));}
  @Test void fronteirasDeAutorizacao()throws Exception{
   mvc.perform(get("/api/af/me")).andExpect(status().isUnauthorized());
+  mvc.perform(get("/api/af/me").with(httpBasic("aluno","aluno-af-2026"))).andExpect(status().isOk());
+  mvc.perform(get("/api/af/me").with(httpBasic("aluno","senha-errada"))).andExpect(status().isUnauthorized());
   mvc.perform(get("/api/af/training").with(httpBasic("aluno","aluno-af-2026"))).andExpect(status().isForbidden());
   mvc.perform(post("/api/af/internal/training/"+UUID.randomUUID()).contentType("application/json").content("{\"status\":\"EXECUTANDO\"}")).andExpect(status().isUnauthorized());
  }

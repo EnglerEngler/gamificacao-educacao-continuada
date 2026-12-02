@@ -1,60 +1,89 @@
-# Aprende+ — B1 Architecture Lab
+# Aprende+ — Avaliação Final de Arquitetura
 
-Entrega B1: seis decisões evolutivas, Core modular, domínio com Ports & Adapters, integração Python com fallback, eventos duráveis, MQTT e observabilidade.
+Plataforma de educação continuada que preserva o cadastro da aplicação anterior e acrescenta classificação de competências, recomendações fundamentadas em documentos, planos de orientação autorizados e acompanhamento de treinamentos de modelos.
 
-**Documento oficial: [registro arquitetural cumulativo](docs/arquitetura/README.md)**: identificação da equipe, RF/RNF/RPC, matriz de 18 ASRs (três por desafio), seis ADRs, C4 e síntese para a PoC da AF.
+**Equipe:** Eduardo Bismara Nastri (RA 211466), Khevyn Henrique Guedes T. Alves (RA 223761), João Victor Cardoso Engler Rizzi de Araujo (RA 236602).
 
-Revisão de **03/11/2026**: código e entrega conferidos contra as [quatro fontes fornecidas](docs/fontes/README.md), incluindo o exemplo orientativo do desafio 1. Foram aprovados novamente 25 testes Java e quatro Python, com 100% de cobertura de linhas e branches do domínio `aluno`. O JAR com a interface foi testado com Core/FastAPI reais, fallback e recuperação de notificações. O Vite foi atualizado para 6.4.5 e a auditoria npm reportou zero vulnerabilidades.
+**Documentação e entrega da AF:** [requisitos, decisões e roteiro](docs/af/README.md).
 
-Na revisão E2E subsequente, os [testes de navegador](docs/evidencias/b1/desafio6/e2e/interface.json) percorreram cadastro, recompensas, Premium, ranking, instituições e tela móvel; o [teste de fallback](docs/evidencias/b1/desafio6/e2e/fallback.json) verificou a IA realmente parada. MQTT, outbox e monitoramento foram executados novamente. Foi corrigido o endereço de download do Grafana no preparo do laboratório. Os [resultados e a proveniência](docs/evidencias/b1/proveniencia.json) identificam cada execução; o registro Jenkins continua com sua data original. Docker permanece configurado e sem execução validada neste WSL.
+**Atividade B1 anterior:** [registro arquitetural](docs/arquitetura/README.md), [desafios](labs/README.md) e [evidências](docs/evidencias/b1/README.md).
 
-## Entrega principal, desafios e evidências
+## Executar a aplicação
 
-| Parte da atividade | Abra este arquivo | Conteúdo |
+Com Docker Desktop ou Docker Engine com Compose disponível, na raiz do repositório:
+
+```bash
+docker compose up --build
+```
+
+Acesse http://localhost:3000. O primeiro build e a inicialização podem demorar; aguarde os serviços ficarem disponíveis. Para encerrar, use Ctrl+C. Os dados são mantidos nos volumes Docker. O gateway fica em http://localhost:8080; o painel RabbitMQ, em http://localhost:15672.
+
+| Perfil de demonstração local | Usuário | Senha padrão |
 | --- | --- | --- |
-| **Entrega principal** | [docs/arquitetura/README.md](docs/arquitetura/README.md) | O único registro cumulativo exigido pelo DOCX, com as seis decisões e a síntese para AF. |
-| **Desafios 1 a 6** | [labs/README.md](labs/README.md) | Índice dos desafios; cada pasta explica RF → RNF → ASR/RPC → alternativas → ADR → C4 → microsolução. |
-| **Evidências** | [docs/evidencias/b1/README.md](docs/evidencias/b1/README.md) | Resultados verificáveis, separados por desafio e por tipo de arquivo. |
+| Colaborador | `aluno` | `aluno-af-2026` |
+| Outro colaborador | `outra` | `outra-af-2026` |
+| Gestor | `gestor` | `gestor-af-2026` |
 
-- [ADRs](docs/adr/README.md), com alternativas e consequências.
-- [Diagramas C4 e renderizações](docs/arquitetura/diagramas/README.md).
+São credenciais e dados de demonstração, não uma configuração de produção. O cache de autenticações válidas dura até dois minutos; em um sistema real são necessárias gestão de contas, revogação e TLS. Copie `.env.example` para `.env` para mudar as senhas e configurar `OPENAI_API_KEY` antes de subir os serviços. Sem chave, a busca de documentos funciona e a interface informa que a geração por LLM está indisponível. Para acessar um provedor real são necessários chave válida, rede e eventual saldo. Não insira dados pessoais no objetivo de aprendizagem.
 
-## Onde encontrar cada arquivo
+Para a Groq, coloque a chave no `.env` como `OPENAI_API_KEY`, use `OPENAI_BASE_URL=https://api.groq.com/openai` e `OPENAI_MODEL=openai/gpt-oss-20b`. O Spring AI acrescenta `/v1/chat/completions` a esse endereço. A configuração é compatível com a [API da Groq](https://console.groq.com/docs/openai); o arquivo `.env` é privado e não deve ser enviado ao Git.
 
-| Local | Finalidade |
-| --- | --- |
-| `src/` e `frontend/` | Core modular Java, testes e interface Vue da aplicação. |
-| [services](services/README.md) | IA, notificações, gateway e simulador Python. |
-| `docs/arquitetura/` | Registro cumulativo, matriz de ASRs e diagramas C4 com SVG. |
-| `docs/adr/` | As seis decisões arquiteturais. |
-| `docs/evidencias/b1/desafio1..6/` | Resultados reais, relatórios, logs e capturas por desafio. |
-| [docs/fontes](docs/fontes/README.md) | Quatro arquivos originais: enunciado, exemplo de solução do desafio 1 e dois ZIPs de referência. |
-| `labs/desafio1..6/` | Página de cada desafio e referências à sua microsolução; baseline AC1 preservado no desafio 1. |
-| `docs/historico/ac1/` | BDD, planilha, guias e evidências anteriores da AC1. |
-| [scripts](scripts/README.md) | Preparação, execução, validação e coleta de evidências. |
-| [ops](ops/README.md) | MQTT, monitoramento, plugins Jenkins e seleção de imagens. |
+## C4 — Contexto (nível 1)
 
-`target/`, `frontend/node_modules/`, `.venv/` e `.runtime/` são gerados localmente e ficam fora do Git e do ZIP de entrega.
-
-Para executar os componentes B1 por containers:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.b1.yml up --build -d
+```mermaid
+flowchart LR
+  C[Colaborador] --> A[Aprende+]
+  G[Gestor] --> A
+  A --> L[Provedor de LLM opcional]
+  A --> D[Documentos institucionais ilustrativos]
 ```
 
-Para reproduzir o laboratório nativo no Ubuntu 24.04 sem Docker:
+O colaborador consulta cursos, avalia competências e controla seu plano. O gestor cadastra colaboradores e cursos e acompanha treinamento. O provedor externo só é chamado quando configurado; os documentos incluídos são exemplos para a avaliação.
 
-```bash
-bash scripts/bootstrap-lab.sh
-.venv/bin/python scripts/lab.py evidence
-bash scripts/verify.sh
-.venv/bin/python scripts/collect-test-evidence.py
+## C4 — Contêineres (nível 2)
+
+```mermaid
+flowchart LR
+ U[Usuário no navegador] -->|HTTP| F[Frontend HTML/JS · Nginx]
+ F -->|REST síncrono| G[Spring Cloud Gateway]
+ G -->|REST síncrono| C[Core · Spring Boot / Spring AI]
+ C -->|JDBC| P[(PostgreSQL)]
+ C -->|REST síncrono| M[FastAPI · classificação e recuperação]
+ C -->|Spring AI opcional| L[LLM externo]
+ C -->|mensagem persistente| R[(RabbitMQ)]
+ R -->|fila assíncrona| W[Worker Python · treinamento]
+ W -->|atualização REST interna| C
+ W --> V[(Volume de modelos)]
+ M --> V
 ```
 
-Aplicação/Swagger: localhost:8080; Prometheus: localhost:9090; Grafana: localhost:3000 (admin / lab-b1-grafana). O Core continua com os endpoints da AC1 e aceita X-Instituicao (padrão ac1). Para idempotência de conclusão, envie um cursoId estável; payload legado sem identidade representa nova conclusão a cada chamada.
+Gateway concentra a entrada HTTP e bloqueia o callback interno. Core mantém os registros e a política de consentimento. FastAPI classifica e recupera fontes; o worker treina sem bloquear a API. REST é usado para consultas cujo resultado é necessário na resposta; RabbitMQ desacopla um processamento demorado, com solicitação persistida antes da publicação e confirmação do consumidor. A disponibilidade e o tempo dependem da infraestrutura efetivamente utilizada.
 
-Os serviços Python, gateway, broker e banco têm dados/artefatos separados. Credenciais versionadas são demonstrativas de localhost. O laboratório foi executado com processos reais e H2 persistente; empacotamento/deploy Docker está configurado, mas não foi apresentado como execução realizada quando Docker Desktop estava indisponível.
+## C4 — Componentes do Core (nível 3)
 
-## Continuidade com a AC1
+```mermaid
+flowchart LR
+ API[Adaptador HTTP e segurança] --> S[Casos de uso de aprendizagem]
+ API --> T[Solicitação e acompanhamento de treino]
+ S --> D[Domínio: competência e política do plano]
+ S --> IP[Porta de inteligência]
+ S --> RP[Porta de registros]
+ IP --> IA[Adaptador FastAPI / Spring AI]
+ RP --> DB[Adaptador JDBC]
+ T --> DB
+ T --> MQ[Adaptador RabbitMQ]
+```
 
-O [histórico da AC1](docs/historico/ac1/README.md) reúne BDD, planilha, guias individuais e evidências anteriores. A contribuição US03 da equipe foi integrada; Premium conta todas as conclusões e a recompensa por nota exige média > 7,0.
+As regras de domínio e as portas não dependem de HTTP, JDBC ou de um provedor de IA. Os adaptadores implementam as integrações; o módulo de treinamento usa infraestrutura RabbitMQ diretamente, uma limitação da separação atual. A solução é híbrida: Core modular e serviços separados de IA/gateway/worker, não uma decomposição completa do domínio em microsserviços.
+
+## Implantação (nível 4)
+
+O Compose cria contêineres `frontend`, `gateway`, `core`, `ml`, `ml-worker`, `postgres` e `rabbitmq` em rede privada; somente frontend, gateway e painel RabbitMQ são publicados em `127.0.0.1`. Os volumes persistem banco, mensagens e modelos. Não há configuração de alta disponibilidade, TLS ou autoscaling; a instalação é local e demonstrativa. O catálogo de cursos criado pelo gestor não é automaticamente incorporado às fontes estáticas do RAG.
+
+## Estrutura e avaliação
+
+- [Requisitos, atribuição planejada, ASRs, ADRs, riscos e roteiro do vídeo](docs/af/README.md).
+- [Fontes oficiais da AF](docs/af/fontes/) e [evidências da AF](docs/evidencias/af/).
+- `src/`: Core Spring Boot; `af/gateway/`: gateway; `af/ml/`: FastAPI e worker; `af/frontend/`: interface.
+- A recomendação usa recuperação lexical TF-IDF nas fontes fornecidas, não embeddings vetoriais; o classificador usa dados sintéticos. As métricas e limites devem ser apresentados como tais.
+- RNF01 exige p95 até 2 segundos com 300 usuários simultâneos. Uma medição com 300 conexões usando a mesma conta ficou abaixo da meta, mas outro gerador excedeu 2 segundos; veja os [resultados e limitações](docs/evidencias/af/README.md) e meça no ambiente de apresentação.

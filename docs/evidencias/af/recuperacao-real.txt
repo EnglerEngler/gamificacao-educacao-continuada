@@ -1,0 +1,57 @@
+ Container aprendemais-af-ml-1 Stopping
+ Container aprendemais-af-ml-worker-1 Stopping
+ Container aprendemais-af-ml-1 Stopped
+ Container aprendemais-af-ml-worker-1 Stopped
+ Container aprendemais-af-rabbitmq-1 Stopping
+ Container aprendemais-af-rabbitmq-1 Stopped
+Serviços de IA e fila interrompidos.
+Solicitação aceita: f01b9fce-8d75-4b18-a469-a4c5e67244de
+ Container aprendemais-af-rabbitmq-1 Starting
+ Container aprendemais-af-ml-1 Starting
+ Container aprendemais-af-rabbitmq-1 Started
+ Container aprendemais-af-rabbitmq-1 Waiting
+ Container aprendemais-af-ml-1 Started
+ Container aprendemais-af-rabbitmq-1 Healthy
+ Container aprendemais-af-ml-worker-1 Starting
+ Container aprendemais-af-ml-worker-1 Started
+{
+  "status": "CONCLUIDO",
+  "progress": 100,
+  "events": [
+    "PENDENTE_PUBLICACAO",
+    "FILA",
+    "EXECUTANDO",
+    "CONCLUIDO"
+  ],
+  "result": {
+    "accuracy": 0.9888888888888889,
+    "f1_macro": 0.9878627241656254,
+    "confusion_matrix": [
+      [
+        101,
+        1,
+        0
+      ],
+      [
+        0,
+        254,
+        0
+      ],
+      [
+        0,
+        4,
+        90
+      ]
+    ],
+    "labels": [
+      "iniciante",
+      "intermediario",
+      "avancado"
+    ],
+    "training_rows": 1350,
+    "test_rows": 450,
+    "seed": 43,
+    "dataset": "sintetico-v1",
+    "limitation": "Mede apenas dados sintéticos; não determina competências profissionais reais."
+  }
+}

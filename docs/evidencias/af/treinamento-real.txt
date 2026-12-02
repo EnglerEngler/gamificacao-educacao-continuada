@@ -1,0 +1,42 @@
+Solicitação aceita: c9de3b1b-1e36-4359-8d9f-02e22627e9b7
+{
+  "status": "CONCLUIDO",
+  "progress": 100,
+  "events": [
+    "PENDENTE_PUBLICACAO",
+    "FILA",
+    "EXECUTANDO",
+    "CONCLUIDO"
+  ],
+  "result": {
+    "accuracy": 0.9888888888888889,
+    "f1_macro": 0.9878627241656254,
+    "confusion_matrix": [
+      [
+        101,
+        1,
+        0
+      ],
+      [
+        0,
+        254,
+        0
+      ],
+      [
+        0,
+        4,
+        90
+      ]
+    ],
+    "labels": [
+      "iniciante",
+      "intermediario",
+      "avancado"
+    ],
+    "training_rows": 1350,
+    "test_rows": 450,
+    "seed": 43,
+    "dataset": "sintetico-v1",
+    "limitation": "Mede apenas dados sintéticos; não determina competências profissionais reais."
+  }
+}

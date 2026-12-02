@@ -1,58 +1,91 @@
+name: aprendemais-af
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: gamificacao-postgres
-    hostname: postgres
-    restart: unless-stopped
     environment:
       POSTGRES_DB: gamificacao
       POSTGRES_USER: gamificacao
-      POSTGRES_PASSWORD: gamificacao
-    ports:
-      - "127.0.0.1:5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-af-postgres-local}
+    volumes: [af_postgres:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U gamificacao -d gamificacao"]
-      interval: 10s
+      test: [CMD-SHELL, 'pg_isready -U gamificacao -d gamificacao']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:-af}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:-af-rabbit-local}
+    volumes: [af_rabbit:/var/lib/rabbitmq]
+    ports: ['127.0.0.1:15672:15672']
+    healthcheck:
+      test: [CMD, su-exec, rabbitmq, rabbitmq-diagnostics, -q, ping]
+      interval: 5s
       timeout: 5s
-      retries: 10
-      start_period: 15s
-    networks: [gamificacao_net]
-  pgadmin:
-    image: dpage/pgadmin4:9
-    container_name: gamificacao-pgadmin
-    restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
+      retries: 30
+      start_period: 30s
+  core:
+    build: {context: ., dockerfile: af/core/Dockerfile}
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@gamificacao.com
-      PGADMIN_DEFAULT_PASSWORD: admin
-      PGADMIN_CONFIG_SERVER_MODE: "False"
-    ports:
-      - "127.0.0.1:5050:80"
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-    networks: [gamificacao_net]
-  app:
-    build: .
-    container_name: gamificacao-app
-    restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
-    environment:
-      SPRING_PROFILES_ACTIVE: postgres
+      JAVA_TOOL_OPTIONS: -Xmx320m -XX:ActiveProcessorCount=4
+      SPRING_PROFILES_ACTIVE: af,postgres
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/gamificacao
       SPRING_DATASOURCE_USERNAME: gamificacao
-      SPRING_DATASOURCE_PASSWORD: gamificacao
-    ports:
-      - "127.0.0.1:8080:8080"
-    networks: [gamificacao_net]
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-af-postgres-local}
+      AF_ML_URL: http://ml:8010
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: ${RABBIT_USER:-af}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:-af-rabbit-local}
+      AF_INTERNAL_TOKEN: ${AF_INTERNAL_TOKEN:-af-local-internal-2026}
+      AF_ADMIN_PASSWORD: ${AF_ADMIN_PASSWORD:-gestor-af-2026}
+      AF_STUDENT_PASSWORD: ${AF_STUDENT_PASSWORD:-aluno-af-2026}
+      AF_OTHER_PASSWORD: ${AF_OTHER_PASSWORD:-outra-af-2026}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+  ml:
+    build: {context: ., dockerfile: af/ml/Dockerfile}
+    environment:
+      AF_INTERNAL_TOKEN: ${AF_INTERNAL_TOKEN:-af-local-internal-2026}
+      ML_DATA_DIR: /data
+    volumes: [af_models:/data]
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://localhost:8010/health")']
+      interval: 10s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  ml-worker:
+    build: {context: ., dockerfile: af/ml/Dockerfile}
+    command: python worker.py
+    environment:
+      AF_CORE_URL: http://core:8080
+      AF_INTERNAL_TOKEN: ${AF_INTERNAL_TOKEN:-af-local-internal-2026}
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: ${RABBIT_USER:-af}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:-af-rabbit-local}
+      ML_DATA_DIR: /data
+    volumes: [af_models:/data]
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+    restart: unless-stopped
+  gateway:
+    build: {context: ., dockerfile: af/gateway/Dockerfile}
+    environment:
+      CORE_URL: http://core:8080
+    ports: ['127.0.0.1:8080:8080']
+    restart: unless-stopped
+  frontend:
+    build: {context: ., dockerfile: af/frontend/Dockerfile}
+    ports: ['127.0.0.1:3000:80']
+    depends_on: [gateway]
+    restart: unless-stopped
 volumes:
-  postgres_data:
-  pgadmin_data:
-networks:
-  gamificacao_net:
-    driver: bridge
+  af_postgres:
+  af_rabbit:
+  af_models:

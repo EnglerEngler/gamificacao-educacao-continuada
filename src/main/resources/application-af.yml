@@ -1,0 +1,15 @@
+af:
+  ml-url: ${AF_ML_URL:http://localhost:8010}
+  internal-token: ${AF_INTERNAL_TOKEN:af-local-internal-2026}
+  ai-key: ${OPENAI_API_KEY:}
+  ai-base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+  ai-model: ${OPENAI_MODEL:gpt-4o-mini}
+spring:
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:af}
+    password: ${RABBIT_PASSWORD:af-rabbit-local}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    connection-timeout: 1000

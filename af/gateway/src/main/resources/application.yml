@@ -1,0 +1,29 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: aprendemais-af-gateway
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 2000
+        response-timeout: 60s
+      routes:
+        - id: deny-internal
+          uri: no://op
+          predicates:
+            - Path=/api/af/internal/**
+          filters:
+            - SetStatus=404
+        - id: core-af
+          uri: ${CORE_URL:http://core:8080}
+          predicates:
+            - Path=/api/af/**
+          filters:
+            - RemoveRequestHeader=X-Internal-Token
+            - AddResponseHeader=X-AF-Gateway,Spring-Cloud-Gateway
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

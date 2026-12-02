@@ -13,7 +13,7 @@ A esteira está no [Jenkinsfile](../Jenkinsfile). A decisão, os riscos e a estr
 ## Execução
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.b1.yml up --build -d
+docker compose --project-directory . -f ops/compose.b1-base.yml -f docker-compose.b1.yml up --build -d
 ```
 
 Para implantar imagens construídas pelo Jenkins, o próprio pipeline passa `B1_IMAGE_TAG=$BUILD_NUMBER` e acrescenta `-f ops/compose.release.yml --no-build`. Para voltar a uma imagem anterior, selecione seu número em `B1_IMAGE_TAG` e execute o mesmo Compose; preserve os volumes e verifique compatibilidade do schema antes de reverter código.

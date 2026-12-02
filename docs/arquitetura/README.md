@@ -108,7 +108,7 @@ O [Component](diagramas/d2-component.mmd) detalha aplicação/domínio/ports/ada
 
 ```bash
 # Containers previstos:
-docker compose -f docker-compose.yml -f docker-compose.b1.yml up --build -d
+docker compose --project-directory . -f ops/compose.b1-base.yml -f docker-compose.b1.yml up --build -d
 
 # Testes e cenário nativo executado no WSL Ubuntu 24.04:
 bash scripts/bootstrap-lab.sh
@@ -121,7 +121,7 @@ bash scripts/bootstrap-lab.sh
 
 No ambiente nativo: aplicação/Swagger 8080, IA 8001, notificações 8002, métricas gateway 8003, MQTT 1883, Prometheus 9090 e Grafana 3000. Grafana local: admin / lab-b1-grafana. Credenciais do laboratório estão restritas ao localhost e devem ser substituídas fora dele. O cabeçalho X-Instituicao demonstra particionamento; autenticação/autorização de usuários de instituições continua sendo trabalho de produto para AF, não foi apresentada como segurança completa de multi-tenancy.
 
-Para encerrar os containers, use `docker compose -f docker-compose.yml -f docker-compose.b1.yml down`. Preserve os volumes para manter os dados.
+Para encerrar os containers, use `docker compose --project-directory . -f ops/compose.b1-base.yml -f docker-compose.b1.yml down`. Preserve os volumes para manter os dados.
 
 ## Síntese para a PoC da AF
 

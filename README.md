@@ -26,6 +26,8 @@ Acesse http://localhost:3000. O primeiro build e a inicialização podem demorar
 
 São credenciais e dados de demonstração, não uma configuração de produção. Copie `.env.example` para `.env` para mudar as senhas e configurar `OPENAI_API_KEY` antes de subir os serviços. Sem chave, a busca de documentos funciona e a interface informa que a geração por LLM está indisponível. Para acessar um provedor real são necessários chave válida, rede e eventual saldo. Não insira dados pessoais no objetivo de aprendizagem.
 
+Para a Groq, coloque a chave no `.env` como `OPENAI_API_KEY`, use `OPENAI_BASE_URL=https://api.groq.com/openai` e `OPENAI_MODEL=openai/gpt-oss-20b`. O Spring AI acrescenta `/v1/chat/completions` a esse endereço. A configuração é compatível com a [API da Groq](https://console.groq.com/docs/openai); o arquivo `.env` é privado e não deve ser enviado ao Git.
+
 ## C4 — Contexto (nível 1)
 
 ```mermaid
